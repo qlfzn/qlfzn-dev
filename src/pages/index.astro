@@ -1,22 +1,133 @@
 ---
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import "../styles/global.css";
+import { getCollection } from 'astro:content'
+import { isListedPost, toBlogPostSummary } from '@terrazzo/blog'
+import { BentoTile, ContactTile } from '@terrazzo/portfolio'
+import { withBase } from '@terrazzo/ui'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { LINKS, SITE } from '../config.ts'
+import { getFilms, stars } from '../data/films.ts'
+import { HELLO, NOW, PLAYLIST_ID, PROJECTS } from '../data/home.ts'
 
-const pageTitle: string = "Home Page";
+const films = await getFilms()
+const posts = (await getCollection('blog', isListedPost))
+  .map(toBlogPostSummary)
+  .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+  .slice(0, 3)
+
+const heading = 'text-lg font-semibold tracking-tight'
 ---
 
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <meta name="viewport" content="width=device-width" />
-        <meta name="generator" content={Astro.generator} />
-        <title>{pageTitle}</title>
-    </head>
-    <body>
-        <Header />
-        <h1>{pageTitle}</h1>
-        <Footer />
-    </body>
-</html>
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <main class="mx-auto w-full max-w-5xl px-3 py-6 sm:px-6">
+    <div class="grid gap-3 sm:gap-4 lg:grid-cols-12">
+      <BentoTile class="p-6 sm:p-8 lg:col-span-8">
+        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+          {HELLO.heading}
+        </h1>
+        {HELLO.lines.map((line) => (
+          <p class="text-muted-foreground mt-4 max-w-md text-lg">{line}</p>
+        ))}
+      </BentoTile>
+
+      <BentoTile class="p-6 lg:col-span-4" delay={40}>
+        <h2 class={heading}>now</h2>
+        <dl class="mt-4 space-y-4">
+          {NOW.map(({ label, value }) => (
+            <div>
+              <dt class="text-primary font-mono text-xs">{label}</dt>
+              <dd class="mt-1">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </BentoTile>
+
+      <BentoTile class="p-6 sm:p-8 lg:col-span-12" delay={80}>
+        <h2 class={heading}>things i built</h2>
+        <ul class="mt-4 grid gap-x-8 sm:grid-cols-2">
+          {PROJECTS.map(({ name, text, href }) => (
+            <li class="border-border border-t py-4">
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link font-semibold"
+              >
+                {name} ↗
+              </a>
+              <p class="text-muted-foreground mt-1 text-sm">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </BentoTile>
+
+      <BentoTile class="flex flex-col p-6 lg:col-span-6" delay={120}>
+        <h2 class={heading}>lately watched</h2>
+        <ul class="mt-4 flex-1">
+          {films.map((film) => (
+            <li class="border-border flex items-baseline justify-between gap-3 border-t py-3">
+              <a
+                href={film.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link"
+              >
+                {film.title}
+                <span class="text-muted-foreground text-sm">{film.year}</span>
+              </a>
+              <span
+                class="text-primary text-sm"
+                aria-label={`${film.rating} out of 5`}
+              >
+                {stars(film.rating)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={LINKS.letterboxd}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link mt-3 font-mono text-xs"
+        >
+          more on letterboxd →
+        </a>
+      </BentoTile>
+
+      <BentoTile class="p-6 lg:col-span-6" delay={160}>
+        <h2 class={heading}>on repeat</h2>
+        <iframe
+          title="Aqil's Spotify playlist"
+          src={`https://open.spotify.com/embed/playlist/${PLAYLIST_ID}`}
+          class="mt-4 h-[352px] w-full rounded-xl border-0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        ></iframe>
+      </BentoTile>
+
+      <BentoTile class="p-6 sm:p-8 lg:col-span-12" delay={200}>
+        <h2 class={heading}>notes</h2>
+        <ul class="mt-4">
+          {posts.map((post) => (
+            <li class="border-border border-t py-3">
+              <a href={withBase(post.href)} class="link">
+                {post.title}
+              </a>
+              <p class="text-muted-foreground mt-1 text-sm">
+                {post.description}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </BentoTile>
+
+      <div class="lg:col-span-12 [&>*]:w-full">
+        <ContactTile
+          href={LINKS.github}
+          heading="say hi."
+          subheading="read or watched something good? tell me about it."
+          action="find me on github"
+        />
+      </div>
+    </div>
+  </main>
+</BaseLayout>
