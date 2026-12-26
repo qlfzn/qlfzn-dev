@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test",
+    "deploy": "pnpm run build && wrangler deploy",
     "format": "prettier -w . --cache",
     "format:check": "prettier -c ."
   },
@@ -29,7 +30,8 @@
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "4.177.0"
   },
   "engines": {
     "node": ">=22.23.4"

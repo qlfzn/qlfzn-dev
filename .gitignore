@@ -24,6 +24,7 @@ pnpm-debug.log*
 # Deployment
 .vercel/
 .netlify/
+.wrangler/
 
 # Caches
 .cache/
