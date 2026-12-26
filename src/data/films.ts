@@ -4,6 +4,8 @@ export type Film = {
   year: string
   rating: number
   href: string
+  /** Letterboxd poster image, when the feed includes one. */
+  poster?: string
 }
 
 const FEED = 'https://letterboxd.com/greatlyamused/rss/'
@@ -11,8 +13,22 @@ const PROFILE = 'https://letterboxd.com/greatlyamused/'
 
 /** Shown when the feed cannot be read. */
 const FALLBACK: Film[] = [
-  { title: 'The Son', year: '2022', rating: 5, href: PROFILE },
-  { title: 'Casino Royale', year: '2006', rating: 4, href: PROFILE },
+  {
+    title: 'The Son',
+    year: '2022',
+    rating: 5,
+    href: PROFILE,
+    poster:
+      'https://a.ltrbxd.com/resized/film-poster/7/2/3/5/7/8/723578-the-son-0-600-0-900-crop.jpg?v=f7ea895e01',
+  },
+  {
+    title: 'Casino Royale',
+    year: '2006',
+    rating: 4,
+    href: PROFILE,
+    poster:
+      'https://a.ltrbxd.com/resized/sm/upload/qb/if/j8/jr/zlWBxz2pTA9p45kUTrI8AQiKrHm-0-600-0-900-crop.jpg?v=c06add9fe8',
+  },
 ]
 
 export function parseFilms(xml: string): Film[] {
@@ -23,13 +39,20 @@ export function parseFilms(xml: string): Film[] {
       .replaceAll('&quot;', '"')
       .replaceAll('&amp;', '&')
 
+  const poster = (description: string) =>
+    description.match(/<img[^>]+src="([^"]+)"/)?.[1]
+
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
-    .map(([, item = '']) => ({
-      title: read(item, 'letterboxd:filmTitle'),
-      year: read(item, 'letterboxd:filmYear'),
-      rating: Number(read(item, 'letterboxd:memberRating')) || 0,
-      href: read(item, 'link') || PROFILE,
-    }))
+    .map(([, item = '']) => {
+      const image = poster(read(item, 'description'))
+      return {
+        title: read(item, 'letterboxd:filmTitle'),
+        year: read(item, 'letterboxd:filmYear'),
+        rating: Number(read(item, 'letterboxd:memberRating')) || 0,
+        href: read(item, 'link') || PROFILE,
+        ...(image ? { poster: image } : {}),
+      }
+    })
     .filter((film) => film.title)
 }
 

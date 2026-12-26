@@ -1,12 +1,12 @@
 ---
 import { getCollection } from 'astro:content'
 import { isListedPost, toBlogPostSummary } from '@terrazzo/blog'
-import { BentoTile, ContactTile } from '@terrazzo/portfolio'
 import { withBase } from '@terrazzo/ui'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import ProjectShowcase from '../components/ProjectShowcase.astro'
 import { LINKS, SITE } from '../config.ts'
 import { getFilms, stars } from '../data/films.ts'
-import { HELLO, NOW, PLAYLIST_ID, PROJECTS } from '../data/home.ts'
+import { HELLO, NOW, PLAYLIST_ID } from '../data/home.ts'
 
 const films = await getFilms()
 const posts = (await getCollection('blog', isListedPost))
@@ -18,68 +18,75 @@ const heading = 'text-lg font-semibold tracking-tight'
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <main class="mx-auto w-full max-w-5xl px-3 py-6 sm:px-6">
-    <div class="grid gap-3 sm:gap-4 lg:grid-cols-12">
-      <BentoTile class="p-6 sm:p-8 lg:col-span-8">
-        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+  <main class="home-main mx-auto w-full max-w-5xl px-3 py-6 sm:px-6">
+    <div class="grid grid-cols-12 gap-3 sm:gap-4">
+      <article class="home-tile col-span-12 p-6 sm:p-8 lg:col-span-8">
+        <h1 class="text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
           {HELLO.heading}
         </h1>
         {HELLO.lines.map((line) => (
-          <p class="text-muted-foreground mt-4 max-w-md text-lg">{line}</p>
+          <p class="text-muted-foreground mt-3.5 max-w-md text-lg leading-relaxed text-pretty">
+            {line}
+          </p>
         ))}
-      </BentoTile>
+      </article>
 
-      <BentoTile class="p-6 lg:col-span-4" delay={40}>
+      <article class="home-tile col-span-12 p-6 lg:col-span-4">
         <h2 class={heading}>now</h2>
         <dl class="mt-4 space-y-4">
           {NOW.map(({ label, value }) => (
             <div>
-              <dt class="text-primary font-mono text-xs">{label}</dt>
+              <dt class="text-primary font-mono text-xs tabular-nums">
+                {label}
+              </dt>
               <dd class="mt-1">{value}</dd>
             </div>
           ))}
         </dl>
-      </BentoTile>
+      </article>
 
-      <BentoTile class="p-6 sm:p-8 lg:col-span-12" delay={80}>
+      <article class="home-tile col-span-12 p-6 sm:p-8">
         <h2 class={heading}>things i built</h2>
-        <ul class="mt-4 grid gap-x-8 sm:grid-cols-2">
-          {PROJECTS.map(({ name, text, href }) => (
-            <li class="border-border border-t py-4">
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="link font-semibold"
-              >
-                {name} ↗
-              </a>
-              <p class="text-muted-foreground mt-1 text-sm">{text}</p>
-            </li>
-          ))}
-        </ul>
-      </BentoTile>
+        <ProjectShowcase />
+      </article>
 
-      <BentoTile class="flex flex-col p-6 lg:col-span-6" delay={120}>
+      <article class="home-tile col-span-12 flex flex-col p-6 lg:col-span-6">
         <h2 class={heading}>lately watched</h2>
         <ul class="mt-4 flex-1">
           {films.map((film) => (
-            <li class="border-border flex items-baseline justify-between gap-3 border-t py-3">
+            <li class="border-border border-t">
               <a
                 href={film.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="link"
+                class="group flex items-center gap-3 py-2.5"
               >
-                {film.title}
-                <span class="text-muted-foreground text-sm">{film.year}</span>
+                {film.poster && (
+                  <img
+                    class="border-foreground/5 bg-muted block h-[66px] w-11 shrink-0 rounded-[5px] border object-cover"
+                    src={film.poster}
+                    alt=""
+                    width="44"
+                    height="66"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span class="text-[0.95rem] leading-snug font-medium text-pretty group-hover:underline group-hover:decoration-1 group-hover:underline-offset-3">
+                    {film.title}
+                  </span>
+                  <span class="text-muted-foreground text-[0.8rem] tabular-nums">
+                    {film.year}
+                  </span>
+                </span>
+                <span
+                  class="text-primary shrink-0 text-[0.9rem] tracking-wide whitespace-nowrap"
+                  aria-label={`${film.rating} out of 5`}
+                >
+                  {stars(film.rating)}
+                </span>
               </a>
-              <span
-                class="text-primary text-sm"
-                aria-label={`${film.rating} out of 5`}
-              >
-                {stars(film.rating)}
-              </span>
             </li>
           ))}
         </ul>
@@ -87,13 +94,26 @@ const heading = 'text-lg font-semibold tracking-tight'
           href={LINKS.letterboxd}
           target="_blank"
           rel="noopener noreferrer"
-          class="link mt-3 font-mono text-xs"
+          class="text-muted-foreground hover:text-primary mt-3.5 inline-flex items-center gap-1.5 self-start font-mono text-xs transition-colors"
         >
-          more on letterboxd →
+          more on letterboxd
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2.5 6h7M6.75 3.25 9.5 6l-2.75 2.75"></path>
+          </svg>
         </a>
-      </BentoTile>
+      </article>
 
-      <BentoTile class="p-6 lg:col-span-6" delay={160}>
+      <article class="home-tile col-span-12 flex flex-col p-6 lg:col-span-6">
         <h2 class={heading}>on repeat</h2>
         <iframe
           title="Aqil's Spotify playlist"
@@ -102,32 +122,159 @@ const heading = 'text-lg font-semibold tracking-tight'
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           loading="lazy"
         ></iframe>
-      </BentoTile>
+      </article>
 
-      <BentoTile class="p-6 sm:p-8 lg:col-span-12" delay={200}>
+      <article class="home-tile col-span-12 p-6 sm:p-8">
         <h2 class={heading}>notes</h2>
         <ul class="mt-4">
           {posts.map((post) => (
             <li class="border-border border-t py-3">
-              <a href={withBase(post.href)} class="link">
+              <a
+                href={withBase(post.href)}
+                class="text-foreground font-medium hover:underline hover:decoration-1 hover:underline-offset-3"
+              >
                 {post.title}
               </a>
-              <p class="text-muted-foreground mt-1 text-sm">
+              <p class="text-muted-foreground mt-1 text-sm text-pretty">
                 {post.description}
               </p>
             </li>
           ))}
         </ul>
-      </BentoTile>
+      </article>
 
-      <div class="lg:col-span-12 [&>*]:w-full">
-        <ContactTile
+      <article class="home-tile contact-tile col-span-12 overflow-hidden">
+        <a
           href={LINKS.github}
-          heading="say hi."
-          subheading="read or watched something good? tell me about it."
-          action="find me on github"
-        />
-      </div>
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-link group relative flex min-h-[260px] flex-col justify-between p-6 sm:min-h-[300px] sm:p-8"
+        >
+          <span
+            class="pointer-events-none absolute -top-8 -right-6 size-44 opacity-30 sm:-right-2 sm:size-56"
+            aria-hidden="true"
+          >
+            <svg class="block size-full" viewBox="0 0 200 200" fill="none">
+              <circle
+                cx="100"
+                cy="100"
+                r="78"
+                stroke="currentColor"
+                stroke-width="1"
+                stroke-dasharray="4 10"
+                opacity="0.7"
+              ></circle>
+              <circle
+                cx="100"
+                cy="100"
+                r="52"
+                stroke="currentColor"
+                stroke-width="1.5"
+                opacity="0.55"
+              ></circle>
+              <circle
+                cx="100"
+                cy="100"
+                r="8"
+                fill="currentColor"
+                opacity="0.8"
+              ></circle>
+              <circle cx="100" cy="22" r="4" fill="currentColor"></circle>
+              <circle
+                cx="168"
+                cy="130"
+                r="3.5"
+                fill="currentColor"
+                opacity="0.7"
+              ></circle>
+              <circle
+                cx="40"
+                cy="140"
+                r="3"
+                fill="currentColor"
+                opacity="0.55"
+              ></circle>
+            </svg>
+          </span>
+          <span class="relative z-10 my-2 block sm:my-4">
+            <h2 class="max-w-3xl text-3xl leading-[1.06] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              say hi.
+            </h2>
+            <p class="text-primary-foreground/85 mt-4 max-w-xl text-lg leading-normal text-pretty sm:text-xl">
+              read or watched something good? tell me about it.
+            </p>
+          </span>
+          <span class="relative z-10 inline-flex items-center gap-1.5 font-mono text-xs">
+            find me on github
+            <svg
+              class="transition-transform duration-300 ease-out group-hover:translate-x-1"
+              width="14"
+              height="14"
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2.5 6h7M6.75 3.25 9.5 6l-2.75 2.75"></path>
+            </svg>
+          </span>
+        </a>
+      </article>
     </div>
   </main>
 </BaseLayout>
+
+<style>
+  .home-tile {
+    min-width: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--tile-radius, 0.75rem);
+    background: hsl(var(--card));
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .home-tile:hover {
+    border-color: hsl(var(--foreground) / 0.16);
+  }
+
+  .home-main :is(a, button):focus-visible {
+    border-radius: 0.45rem;
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  .home-main ::selection {
+    background: hsl(var(--primary) / 0.22);
+    color: hsl(var(--foreground));
+  }
+
+  .contact-tile {
+    padding: 0;
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  .contact-tile:hover {
+    border-color: hsl(var(--primary));
+  }
+
+  .home-main .contact-link:focus-visible {
+    border-radius: var(--tile-radius, 0.75rem);
+    outline-offset: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-main *,
+    .home-main *::before,
+    .home-main *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
